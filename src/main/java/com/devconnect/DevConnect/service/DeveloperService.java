@@ -3,25 +3,39 @@ package com.devconnect.DevConnect.service;
 import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
+import java.util.Map;
 
 public interface DeveloperService {
 
     /*
-
+    Retrieves all the developer profiles
      */
-    public List<Developer> getAllDevelopers();
+    List<Developer> getAllDevelopers();
 
+    /*
+    Retrieves a developer profile by ID
+     */
+    Developer getDeveloperById(Long id);
 
-    public Developer getDeveloperById(Long developerId);
+    /*
+    Search developers by skill(Case-Sensitive)
+     */
+    List<Developer> getDeveloperBySkill(String skill);
 
-    public List<Developer> getDevelopersBySkill(String skill);
+    /*
+    Create a new Developer Profile
+     */
+    Developer createDeveloper(Developer developer);
 
-    public Developer createDeveloper(Developer newDeveloper);
+    /*
+    Update the complete Developer Profile
+     */
+    Developer replaceDeveloper(Long id, Developer developer);
 
-    public Developer getDeveloperByEmail(String email);
-
-    public Developer getDeveloperByPhone(String phoneNo);
-
+    /*
+    Partially update a developer profile
+     */
+    Developer updateDeveloper(Long id, Map<String, Object> updates);
 
 
 

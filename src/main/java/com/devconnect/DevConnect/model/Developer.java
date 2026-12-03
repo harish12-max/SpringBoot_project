@@ -1,71 +1,94 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
+
+//public class DeveloperId implements Serializable {
+//    private String id;
+//    private String phoneNumber;
+//}
 
 @Entity
-@Table(name = "developers")
+@Table(name = "developers"
+)
 public class Developer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name ="name" ,
-            nullable = false ,
+    @Column(name = "name",
+            nullable = false,
             length = 100)
     private String name;
 
-    @Column(name ="email" ,
-            unique = true ,
-            nullable = false)
-    private String email;
-
-    @Column(name="phoneNumber",
-            unique = true,
+    @Column(name = "phoneNumber",
             nullable = false,
+            unique = true,
             length = 255)
     private String phoneNumber;
 
-    @Column(name="bio" ,
+    @Column(name = "email",
+            nullable = false,
+            unique = true,
+            length = 255)
+    private String email;
+
+    @Column(name = "bio",
             nullable = false,
             length = 1000)
     private String bio;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name ="developer_skills",
-                     joinColumns = @JoinColumn(name="id")
-                      )
-    private List<String> skills;
-    private String linkedInURL;
-    private String gitHubURL;
+    @Column(name = "city")
+    private String city;
 
-    @Column(name ="updated_at")
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "developer_skills",
+                    joinColumns = @JoinColumn(name = "id"))
+    private List<String> skills = new ArrayList<>();
+
+    @Column(name ="linkedin_url")
+    private String linkedInURL;
+
+    @Column(name ="github_url")
+    private String githubInURL;
+
+    @Column(name ="years_of_experience")
+    private Double yearsOfExperience;
+
+    @Column(name="created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name="updated_at")
+    private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
+
     @PreUpdate
     protected void onUpdate() {
-        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
     }
 
-    public Developer() {
-        this.createdAt = LocalDateTime.now();
-    }
+
+    // Empty Constructor (No - arg constructor) --> Required by JPA
+    public Developer() {}
 
     public Developer(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
-        this.createdAt = LocalDateTime.now();
         this.skills = new ArrayList<>();
     }
 
+    // ─── Getters and Setters ─────────────────────────────────────
     public Long getId() {
         return id;
     }
@@ -77,6 +100,7 @@ public class Developer {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -84,43 +108,94 @@ public class Developer {
     public String getEmail() {
         return email;
     }
+
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    // Is this method safe?
+    public void setSkills(List<String> skills) {
+        if (skills == null) {
+            this.skills = skills;
+        }
+    }
+
+    public void addSkill(String skill) {
+        if (skills == null) {
+            skills = new ArrayList<>();
+        }
+        this.skills.add(skill);
+    }
+
+    public void addSkills(List<String> skills) {
+        if (skills == null) {
+            this.skills = skills;
+        } else {
+            this.skills.addAll(skills);
+        }
+    }
+
+    public String getLinkedInURL() {
+        return linkedInURL;
+    }
+
+    public void setLinkedInURL(String linkedInURL) {
+        this.linkedInURL = linkedInURL;
+    }
+
+    public String getGithubInURL() {
+        return githubInURL;
+    }
+
+    public void setGithubInURL(String githubInURL) {
+        this.githubInURL = githubInURL;
+    }
+
+    public Double getYearsOfExperience() {
+        return yearsOfExperience;
+    }
+
+    public void setYearsOfExperience(Double yearsOfExperience) {
+        this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public String getPhoneNumber() {
         return phoneNumber;
     }
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-    public String getBio() {
-        return bio;
-    }
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-    public List<String> getSkills() {
-        return skills;
-    }
-//    public void setSkills(List<String> skills) {
-//        this.skills = skills;
-//    }
 
-    public void addSkills(List<String> skills) {
-        if(this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 
-    public void addSkill(String skill) {
-        if(this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-        this.skills.add(skill);
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
-
-
 }

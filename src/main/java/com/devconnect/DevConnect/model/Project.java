@@ -3,31 +3,50 @@ package com.devconnect.DevConnect.model;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name ="projects")
+@Table(name = "projects")
 public class Project {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long projectId;
 
-    @Column(name = "projectTitle" ,
-             nullable = false)
-
+    @Column(name = "project_title",
+            nullable = false)
     private String projectTitle;
 
-    @Column(name = "description",
-              nullable = false)
-    private String description;
+    @Column(name = "project_description",
+            nullable = false)
+    private String projectDescription;
 
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "project_skills",
+            joinColumns = @JoinColumn(name = "projectId"))
+    private List<String> skills = new ArrayList<>();
 
-    private List<String> skills;
-    private Long ownerId;
-    private String githubUrl;
-    private List<Long> members;
-    private LocalDateTime createdAt;
+    @Column(name = "project_owner_id",
+            nullable = false)
+    private Long projectOwnerId;
+
+    @Column(name = "created_at")
+    private LocalDateTime projectCreatedAt;
+
+    @Column(name = "github_url")
+    private String gitHubUrl;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "project_members")
+    private List<Long> memberIds;
+
+    @PrePersist
+    protected void onCreate() {
+        this.projectCreatedAt = LocalDateTime.now();
+    }
+
+    public Project() {}
 
 
     public Long getProjectId() {
@@ -46,12 +65,12 @@ public class Project {
         this.projectTitle = projectTitle;
     }
 
-    public String getDescription() {
-        return description;
+    public String getProjectDescription() {
+        return projectDescription;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setProjectDescription(String projectDescription) {
+        this.projectDescription = projectDescription;
     }
 
     public List<String> getSkills() {
@@ -62,35 +81,35 @@ public class Project {
         this.skills = skills;
     }
 
-    public Long getOwnerId() {
-        return ownerId;
+    public Long getProjectOwnerId() {
+        return projectOwnerId;
     }
 
-    public void setOwnerId(Long ownerId) {
-        this.ownerId = ownerId;
+    public void setProjectOwnerId(Long projectOwnerId) {
+        this.projectOwnerId = projectOwnerId;
     }
 
-    public String getGithubUrl() {
-        return githubUrl;
+    public LocalDateTime getProjectCreatedAt() {
+        return projectCreatedAt;
     }
 
-    public void setGithubUrl(String githubUrl) {
-        this.githubUrl = githubUrl;
+    public void setProjectCreatedAt(LocalDateTime projectCreatedAt) {
+        this.projectCreatedAt = projectCreatedAt;
     }
 
-    public List<Long> getMembers() {
-        return members;
+    public String getGitHubUrl() {
+        return gitHubUrl;
     }
 
-    public void setMembers(List<Long> members) {
-        this.members = members;
+    public void setGitHubUrl(String gitHubUrl) {
+        this.gitHubUrl = gitHubUrl;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public List<Long> getMemberIds() {
+        return memberIds;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setMemberIds(List<Long> memberIds) {
+        this.memberIds = memberIds;
     }
 }
