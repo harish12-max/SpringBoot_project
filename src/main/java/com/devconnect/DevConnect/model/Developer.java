@@ -4,16 +4,55 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "developers")
 public class Developer {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name ="name" ,
+            nullable = false ,
+            length = 100)
     private String name;
+
+    @Column(name ="email" ,
+            unique = true ,
+            nullable = false)
     private String email;
+
+    @Column(name="phoneNumber",
+            unique = true,
+            nullable = false,
+            length = 255)
     private String phoneNumber;
+
+    @Column(name="bio" ,
+            nullable = false,
+            length = 1000)
     private String bio;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name ="developer_skills",
+                     joinColumns = @JoinColumn(name="id")
+                      )
     private List<String> skills;
     private String linkedInURL;
     private String gitHubURL;
+
+    @Column(name ="updated_at")
     private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+    @PreUpdate
+    protected void onUpdate() {
+        createdAt = LocalDateTime.now();
+    }
 
     public Developer() {
         this.createdAt = LocalDateTime.now();

@@ -1,13 +1,28 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Entity
+@Table(name ="projects")
 public class Project {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long projectId;
+
+    @Column(name = "projectTitle" ,
+             nullable = false)
+
     private String projectTitle;
+
+    @Column(name = "description",
+              nullable = false)
     private String description;
+
+
     private List<String> skills;
     private Long ownerId;
     private String githubUrl;
