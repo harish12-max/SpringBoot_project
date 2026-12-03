@@ -6,46 +6,47 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
-@RequestMapping("/api/v1/developers")
 @RestController
+@RequestMapping("/api/v1/developers")
 public class DeveloperController {
-
-    DeveloperService developerService;
-
-    public DeveloperController(DeveloperService developerService) {
-        this.developerService = developerService;
-    }
+    private final DeveloperService developerService;
+    DeveloperController(DeveloperService developerService) { this.developerService = developerService; }
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public List<Developer> getAllDevelopers() {
+        return ResponseEntity.ok(developerService.getAllDevelopers()).getBody();
     }
 
     @GetMapping("/{id}")
-    public Developer getDeveloper(@PathVariable Long id) {
-        return developerService.getDeveloperById(id);
+    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
+        try { return ResponseEntity.ok(developerService.getDeveloperById(id)); }
+        catch (Exception e) { return ResponseEntity.status(HttpStatus.NOT_FOUND).body(developerService.getDeveloperById(id)); }
     }
 
     @GetMapping("/search")
-    public List<Developer> getDeveloperBySkill(
-            @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "10") int count) {
-
-        return developerService.getDevelopersBySkill(skill);
+    public List<Developer> getDevelopersBySkill(@RequestParam String skill,
+            @RequestParam(required = false) String name, @RequestParam(defaultValue = "0") int cpunt) {
+        return ResponseEntity.ok().body(developerService.getDeveloperBySkill(skill)).getBody();
     }
 
     @PostMapping
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(developerService.createDeveloper(developer));
+    }
 
-        Developer newDeveloper = developerService.createDeveloper(developer);
+    @PutMapping("/{id}")
+    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
+        return ResponseEntity.ok(developerService.replaceDeveloper(id, developer));
+    }
 
-        if(newDeveloper == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(new Developer());
-        }
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(newDeveloper);
+    @PatchMapping("/{id}")
+    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
+        return ResponseEntity.ok(developerService.updateDeveloper(id, updates));
     }
 }
