@@ -13,8 +13,8 @@ public class Developer {
  @Column(name="bio",nullable=false,length=1000) private String bio;
  @Column(name="city") private String city;
  @ElementCollection(fetch=FetchType.LAZY)
- @CollectionTable(name="developer_skills",joinColumns=@JoinColumn(name="developer_id"))
- @Column(name="skill") private List<String> skills=new ArrayList<>();
+ @CollectionTable(name="developer_skills",joinColumns=@JoinColumn(name="id"))
+ private List<String> skills=new ArrayList<>();
  @Column(name="linkedin_url") private String linkedInURL;
  @Column(name="github_url") private String githubInURL;
  @Column(name="years_of_experience") private Double yearsOfExperience;
@@ -23,7 +23,7 @@ public class Developer {
  @PrePersist protected void onCreate(){createdAt=LocalDateTime.now();}
  @PreUpdate protected void onUpdate(){updatedAt=LocalDateTime.now();}
  public Developer(){}
- public Developer(String name,String email,String phoneNumber){this.name=name;this.email=email;this.phoneNumber=phoneNumber;}
+ public Developer(String name,String email,String phoneNumber){this.name=name;this.email=email;this.phoneNumber=phoneNumber;this.skills=new ArrayList<>();}
  public Long getId(){return id;} public void setId(Long id){this.id=id;}
  public String getName(){return name;} public void setName(String name){this.name=name;}
  public String getEmail(){return email;} public void setEmail(String email){this.email=email;}
