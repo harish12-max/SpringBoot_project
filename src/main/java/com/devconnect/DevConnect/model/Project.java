@@ -10,15 +10,15 @@ public class Project {
  @Column(name="project_title",nullable=false) private String projectTitle;
  @Column(name="project_description",nullable=false) private String projectDescription;
  @ElementCollection(fetch=FetchType.LAZY)
- @CollectionTable(name="project_skills",joinColumns=@JoinColumn(name="project_id"))
- @Column(name="skill") private List<String> skills=new ArrayList<>();
- // Group C's entity model stores the project owner relationship as a Developer ID.
+ @CollectionTable(name="project_skills",joinColumns=@JoinColumn(name="projectId"))
+ private List<String> skills=new ArrayList<>();
+ // The Group C entity represents the project owner relationship using a Developer ID.
  @Column(name="project_owner_id",nullable=false) private Long projectOwnerId;
- @Column(name="created_at",updatable=false) private LocalDateTime projectCreatedAt;
+ @Column(name="created_at") private LocalDateTime projectCreatedAt;
  @Column(name="github_url") private String gitHubUrl;
  @ElementCollection(fetch=FetchType.LAZY)
- @CollectionTable(name="project_members",joinColumns=@JoinColumn(name="project_id"))
- @Column(name="member_id") private List<Long> memberIds=new ArrayList<>();
+ @CollectionTable(name="project_members")
+ private List<Long> memberIds=new ArrayList<>();
  @PrePersist protected void onCreate(){projectCreatedAt=LocalDateTime.now();}
  public Project(){}
  public Long getProjectId(){return projectId;} public void setProjectId(Long value){projectId=value;}
