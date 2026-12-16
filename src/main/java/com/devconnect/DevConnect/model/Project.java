@@ -12,20 +12,26 @@ public class Project {
  @ElementCollection(fetch=FetchType.LAZY)
  @CollectionTable(name="project_skills",joinColumns=@JoinColumn(name="projectId"))
  private List<String> skills=new ArrayList<>();
- // The Group C entity represents the project owner relationship using a Developer ID.
- @Column(name="project_owner_id",nullable=false) private Long projectOwnerId;
+ @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="owner_id",nullable=false)
+ private Developer projectOwner;
+ @OneToMany(mappedBy="project",fetch=FetchType.LAZY,cascade=CascadeType.ALL,orphanRemoval=true)
+ private List<ProjectMember> members=new ArrayList<>();
+ @ManyToMany(fetch=FetchType.LAZY)
+ @JoinTable(name="project_tech_stack",joinColumns=@JoinColumn(name="project_id"),inverseJoinColumns=@JoinColumn(name="skill_id"))
+ private List<Skill> techStack=new ArrayList<>();
  @Column(name="created_at") private LocalDateTime projectCreatedAt;
  @Column(name="github_url") private String gitHubUrl;
- @ElementCollection(fetch=FetchType.LAZY)
- @CollectionTable(name="project_members")
- private List<Long> memberIds=new ArrayList<>();
+ // Membership IDs are exposed through DTOs; the persisted relationship is ProjectMember.
+ @Transient private List<Long> memberIds=new ArrayList<>();
  @PrePersist protected void onCreate(){projectCreatedAt=LocalDateTime.now();}
  public Project(){}
  public Long getProjectId(){return projectId;} public void setProjectId(Long value){projectId=value;}
  public String getProjectTitle(){return projectTitle;} public void setProjectTitle(String value){projectTitle=value;}
  public String getProjectDescription(){return projectDescription;} public void setProjectDescription(String value){projectDescription=value;}
  public List<String> getSkills(){return skills;} public void setSkills(List<String> value){skills=value==null?new ArrayList<>():new ArrayList<>(value);}
- public Long getProjectOwnerId(){return projectOwnerId;} public void setProjectOwnerId(Long value){projectOwnerId=value;}
+ public Developer getProjectOwner(){return projectOwner;} public void setProjectOwner(Developer value){projectOwner=value;}
+ public List<ProjectMember> getMembers(){return members;} public void setMembers(List<ProjectMember> value){members=value==null?new ArrayList<>():new ArrayList<>(value);}
+ public List<Skill> getTechStack(){return techStack;} public void setTechStack(List<Skill> value){techStack=value==null?new ArrayList<>():new ArrayList<>(value);}
  public LocalDateTime getProjectCreatedAt(){return projectCreatedAt;} public void setProjectCreatedAt(LocalDateTime value){projectCreatedAt=value;}
  public String getGitHubUrl(){return gitHubUrl;} public void setGitHubUrl(String value){gitHubUrl=value;}
  public List<Long> getMemberIds(){return memberIds;} public void setMemberIds(List<Long> value){memberIds=value==null?new ArrayList<>():new ArrayList<>(value);}
