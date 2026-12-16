@@ -33,7 +33,8 @@ public class Developer {
  public String getName(){return name;} public void setName(String name){this.name=name;}
  public String getEmail(){return email;} public void setEmail(String email){this.email=email;}
  public String getBio(){return bio;} public void setBio(String bio){this.bio=bio;}
- public List<Skill> getSkills(){return skills;} public void setSkills(List<Skill> skills){this.skills=skills==null?new ArrayList<>():new ArrayList<>(skills);}
+ public List<Skill> getSkills(){return skills;}
+ public void setSkills(List<Skill> values){if(skills==null)skills=new ArrayList<>();else skills.clear();if(values!=null)skills.addAll(values);}
  public void addSkill(Skill skill){if(skills==null)skills=new ArrayList<>();skills.add(skill);}
  public void addSkills(List<Skill> values){if(values!=null){if(skills==null)skills=new ArrayList<>();skills.addAll(values);}}
  public String getLinkedInURL(){return linkedInURL;} public void setLinkedInURL(String value){linkedInURL=value;}
