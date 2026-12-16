@@ -1,0 +1,37 @@
+{
+  "info": {
+    "name": "DevConnect API - Group C",
+    "description": "Spring Boot Lab 01 endpoint checks. Set baseUrl, developerId and projectId variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:8080"},
+    {"key":"developerId","value":"1"},
+    {"key":"projectId","value":"1"}
+  ],
+  "item": [
+    {
+      "name":"Developers",
+      "item":[
+        {"name":"Create developer","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Aarav Sharma\",\n  \"phoneNumber\": \"9876543210\",\n  \"email\": \"aarav@example.com\",\n  \"bio\": \"Backend developer\",\n  \"city\": \"Bengaluru\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"linkedInURL\": \"https://linkedin.com/in/aarav\",\n  \"githubInURL\": \"https://github.com/aarav\",\n  \"yearsOfExperience\": 1.5\n}"},"url":"{{baseUrl}}/api/v1/developers"}},
+        {"name":"List developers","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers"}},
+        {"name":"Get developer by ID","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+        {"name":"Search developers by skill","request":{"method":"GET","url":"{{baseUrl}}/api/v1/developers/search?skill=Java"}},
+        {"name":"Replace developer (PUT)","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Aarav Sharma\",\n  \"phoneNumber\": \"9876543210\",\n  \"email\": \"aarav@example.com\",\n  \"bio\": \"Java backend developer\",\n  \"city\": \"Bengaluru\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"],\n  \"linkedInURL\": \"https://linkedin.com/in/aarav\",\n  \"githubInURL\": \"https://github.com/aarav\",\n  \"yearsOfExperience\": 2.0\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}},
+        {"name":"Patch developer","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"city\": \"Mysuru\"\n}"},"url":"{{baseUrl}}/api/v1/developers/{{developerId}}"}}
+      ]
+    },
+    {
+      "name":"Projects",
+      "item":[
+        {"name":"Create project","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"DevConnect\",\n  \"projectDescription\": \"Developer collaboration platform\",\n  \"skills\": [\"Java\", \"Spring Boot\"],\n  \"projectOwnerId\": {{developerId}},\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [{{developerId}}]\n}"},"url":"{{baseUrl}}/api/v1/projects"}},
+        {"name":"List projects","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects"}},
+        {"name":"Get project by ID","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+        {"name":"Search projects by skill","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/search?skill=Java"}},
+        {"name":"Projects by developer ID","request":{"method":"GET","url":"{{baseUrl}}/api/v1/projects/developer/{{developerId}}"}},
+        {"name":"Replace project (PUT)","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectTitle\": \"DevConnect Updated\",\n  \"projectDescription\": \"Updated description\",\n  \"skills\": [\"Java\", \"PostgreSQL\"],\n  \"projectOwnerId\": {{developerId}},\n  \"gitHubUrl\": \"https://github.com/example/devconnect\",\n  \"memberIds\": [{{developerId}}]\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}},
+        {"name":"Patch project","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"projectDescription\": \"Updated using PATCH\"\n}"},"url":"{{baseUrl}}/api/v1/projects/{{projectId}}"}}
+      ]
+    }
+  ]
+}
