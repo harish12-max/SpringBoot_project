@@ -9,6 +9,20 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: devconnect_groupc
+          POSTGRES_USER: devconnect_user
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U devconnect_user -d devconnect_groupc"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 17
@@ -17,5 +31,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
-      - name: Compile application and tests
-        run: ./mvnw -B -DskipTests package
+      - name: Build and run tests with PostgreSQL
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/devconnect_groupc
+          DB_USERNAME: devconnect_user
+          DB_PASSWORD: ci_test_password
+        run: ./mvnw -B test
