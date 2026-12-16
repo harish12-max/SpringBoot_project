@@ -1,107 +1,55 @@
 package com.devconnect.DevConnect.service.impl;
-
+import com.devconnect.DevConnect.dto.developer.DeveloperDtos.*;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-
 @Service
+@Transactional
 public class DeveloperServiceImpl implements DeveloperService {
-
-    private final DeveloperRepository developerRepository;
-
-    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
-        this.developerRepository = developerRepository;
-    }
-
-    @Override
-    public List<Developer> getAllDevelopers() {
-        return new ArrayList<>(developerStore.values());
-    }
-
-    @Override
-    public Developer getDeveloperById(Long id) {
-        if(!developerStore.containsKey(id)) {
-            return new Developer();
-        }
-
-        return developerStore.get(id);
-    }
-
-    @Override
-    public List<Developer> getDeveloperBySkill(String skill) {
-        List<Developer> developerWithSkill = new ArrayList<>();
-
-        for(Developer developer : developerStore.values()) {
-            if (developer.getEmail().contains(skill)) {
-                developerWithSkill.add(developer);
-            }
-        }
-
-        return developerWithSkill;
-    }
-
-    @Override
-    public Developer createDeveloper(Developer developer) {
-        // Check if the email or phoneNumber already exists
-        for(Developer existingDeveloper : developerStore.values()) {
-            if(existingDeveloper.getPhoneNumber().equals(developer.getPhoneNumber()) ||
-            existingDeveloper.getEmail().equals(developer.getEmail())) {
-                return developer;
-            }
-        }
-
-        //Assign ID
-        developer.setId(idCounter.getAndIncrement());
-
-        // Assign Sj=kills
-        if(developer.getId() > 3) {
-            developer.addSkill("React");
-            developer.addSkill("JS");
-            developer.addSkill("Numpy");
-        }
-        developer.addSkill("Python");
-        developer.addSkill("C++");
-        developer.addSkill("TensorFlow");
-
-        // Add the developer to the Store
-        developerStore.put(developer.getId(), developer);
-
-        return developer;
-    }
-
-    @Override
-    public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerStore.containsKey(id)) {
-            return null;
-        }
-        developerStore.remove(id);
-        developerStore.put(id, developer);
-
-        return developer;
-    }
-
-    @Override
-    public Developer updateDeveloper(Long id, Map<String, Object> updates) {
-        if(!developerStore.containsKey(id)) {
-            return new Developer();
-        }
-
-
-    }
-
-    public Developer updateDeveloperName(Long id, String name) {
-
-    }
-
-    public Developer updateDeveloperEmail(Long id, String email) {
-
-    }
-
+ private final DeveloperRepository repository;
+ public DeveloperServiceImpl(DeveloperRepository repository){this.repository=repository;}
+ @Override @Transactional(readOnly=true)
+ public List<Response> getAllDevelopers(){return repository.findAll().stream().map(this::toResponse).toList();}
+ @Override @Transactional(readOnly=true)
+ public Response getDeveloperById(Long id){return toResponse(find(id));}
+ @Override @Transactional(readOnly=true)
+ public List<Response> getDeveloperBySkill(String skill){return repository.findBySkillIgnoreCase(skill).stream().map(this::toResponse).toList();}
+ @Override
+ public Response createDeveloper(CreateRequest r){
+  if(repository.existsByEmail(r.email()))throw conflict("A developer with this email already exists");
+  if(repository.existsByPhoneNumber(r.phoneNumber()))throw conflict("A developer with this phone number already exists");
+  Developer d=new Developer();d.setName(r.name());d.setPhoneNumber(r.phoneNumber());d.setEmail(r.email());d.setBio(r.bio());
+  d.setCity(r.city());d.setSkills(r.skills());d.setLinkedInURL(r.linkedInURL());d.setGithubInURL(r.githubInURL());d.setYearsOfExperience(r.yearsOfExperience());
+  return toResponse(repository.save(d));
+ }
+ @Override
+ public Response replaceDeveloper(Long id,UpdateRequest r){
+  Developer d=find(id);checkDuplicates(r.email(),r.phoneNumber(),id);
+  d.setName(r.name());d.setPhoneNumber(r.phoneNumber());d.setEmail(r.email());d.setBio(r.bio());d.setCity(r.city());
+  d.setSkills(r.skills());d.setLinkedInURL(r.linkedInURL());d.setGithubInURL(r.githubInURL());d.setYearsOfExperience(r.yearsOfExperience());
+  return toResponse(repository.save(d));
+ }
+ @Override
+ public Response updateDeveloper(Long id,PatchRequest r){
+  Developer d=find(id);
+  if(r.email()!=null){if(repository.existsByEmailAndIdNot(r.email(),id))throw conflict("A developer with this email already exists");d.setEmail(r.email());}
+  if(r.phoneNumber()!=null){if(repository.existsByPhoneNumberAndIdNot(r.phoneNumber(),id))throw conflict("A developer with this phone number already exists");d.setPhoneNumber(r.phoneNumber());}
+  if(r.name()!=null)d.setName(r.name());if(r.bio()!=null)d.setBio(r.bio());if(r.city()!=null)d.setCity(r.city());
+  if(r.skills()!=null)d.setSkills(r.skills());if(r.linkedInURL()!=null)d.setLinkedInURL(r.linkedInURL());
+  if(r.githubInURL()!=null)d.setGithubInURL(r.githubInURL());if(r.yearsOfExperience()!=null)d.setYearsOfExperience(r.yearsOfExperience());
+  return toResponse(repository.save(d));
+ }
+ private Developer find(Long id){return repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Developer not found: "+id));}
+ private void checkDuplicates(String email,String phone,Long id){
+  if(repository.existsByEmailAndIdNot(email,id))throw conflict("A developer with this email already exists");
+  if(repository.existsByPhoneNumberAndIdNot(phone,id))throw conflict("A developer with this phone number already exists");
+ }
+ private ResponseStatusException conflict(String m){return new ResponseStatusException(HttpStatus.CONFLICT,m);}
+ private Response toResponse(Developer d){return new Response(d.getId(),d.getName(),d.getPhoneNumber(),d.getEmail(),d.getBio(),d.getCity(),
+  d.getSkills()==null?List.of():List.copyOf(d.getSkills()),d.getLinkedInURL(),d.getGithubInURL(),d.getYearsOfExperience(),d.getCreatedAt(),d.getUpdatedAt());}
 }
