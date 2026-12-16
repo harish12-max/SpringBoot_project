@@ -6,11 +6,11 @@ Spring Boot Lab 01 implementation for the Developer and Project modules.
 Java 17, Spring Boot Web MVC, Spring Data JPA/Hibernate, PostgreSQL, Maven.
 
 ## Run locally
-1. Create a PostgreSQL database named `devconnect`.
-2. Set environment variables for `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. The default URL is `jdbc:postgresql://localhost:5432/devconnect`; the default username is `devconnect_user`. The password must be configured locally and is not committed.
+1. Create a fresh PostgreSQL database named `devconnect_groupc` (the default database URL uses this name).
+2. Set environment variables for `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. The default URL is `jdbc:postgresql://localhost:5432/devconnect_groupc`; the default username is `devconnect_user`. The password must be configured locally and is not committed.
 3. Run with Windows PowerShell:
 ```powershell
-$env:DB_URL="jdbc:postgresql://localhost:5432/devconnect"
+$env:DB_URL="jdbc:postgresql://localhost:5432/devconnect_groupc"
 $env:DB_USERNAME="devconnect_user"
 $env:DB_PASSWORD="YOUR_LOCAL_PASSWORD"
 .\mvnw.cmd spring-boot:run
