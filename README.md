@@ -15,14 +15,16 @@ $env:DB_USERNAME="devconnect_user"
 $env:DB_PASSWORD="YOUR_LOCAL_PASSWORD"
 .\mvnw.cmd spring-boot:run
 ```
-The server starts at http://localhost:8080. Hibernate uses `ddl-auto=update` for this lab database.
+The server starts at http://localhost:8080. Hibernate uses `ddl-auto=update` for this lab database. If you previously ran an older version of this project with a different entity schema, use a separate fresh database for this version rather than deleting existing data.
 
 ## DTO fields
 **Developer create/PUT:** `name`, `phoneNumber`, `email`, `bio`, `city`, `skills` (string array), `linkedInURL`, `githubInURL`, `yearsOfExperience`. Responses additionally include server-controlled `id`, `createdAt`, and `updatedAt`.
 
-**Project create/PUT:** `projectTitle`, `projectDescription`, `skills` (string array), `projectOwnerId` (existing Developer ID), `gitHubUrl`, `memberIds` (array of existing Developer IDs). Responses additionally include `projectId` and `projectCreatedAt`.
+**Project create/PUT:** `projectTitle`, `projectDescription`, `skills` (string array), `projectOwnerId` (existing Developer ID), `gitHubUrl`, and `memberIds` (array of existing Developer IDs). Responses additionally include `projectId` and `projectCreatedAt`.
 
-**PATCH rule:** omitted fields and explicit JSON null values are unchanged. Empty `skills` or `memberIds` arrays clear those lists. IDs and creation timestamps are server-managed. Project owner/member IDs are checked against the Developer table. The Group C model stores these references as IDs.
+Skill names supplied in Developer or Project requests are resolved to Skill records; a Skill record is created when the name does not already exist. The Developer model uses a many-to-many Skill relationship. The Project model uses its Developer owner relationship and ProjectMember records for members.
+
+**PATCH rule:** omitted fields and explicit JSON null values are unchanged. Empty `skills` or `memberIds` arrays clear those lists. IDs and creation timestamps are server-managed. Project owner/member IDs are resolved through the Developer repository before relationships are assigned.
 
 ## Endpoints
 | Method | Endpoint | Purpose |
@@ -36,7 +38,7 @@ The server starts at http://localhost:8080. Hibernate uses `ddl-auto=update` for
 | GET | `/api/v1/projects` | List projects |
 | GET | `/api/v1/projects/{projectId}` | Project by ID |
 | GET | `/api/v1/projects/search?skill=Java` | Search project skill |
-| GET | `/api/v1/projects/developer/{developerId}` | Projects owned by developer |
+| GET | `/api/v1/projects/developer/{developerId}` | Projects owned by or joined by developer |
 | POST | `/api/v1/projects` | Create project |
 | PUT | `/api/v1/projects/{projectId}` | Full project update |
 | PATCH | `/api/v1/projects/{projectId}` | Partial project update |
@@ -63,10 +65,10 @@ Use `DevConnect_GroupC.postman_collection.json`:
 - [ ] Create/list/get Project with valid owner/member IDs.
 - [ ] PUT/PATCH Project and verify omitted PATCH fields remain unchanged.
 - [ ] Search matching/nonmatching project skills.
-- [ ] Retrieve projects by developer ID.
+- [ ] Retrieve projects for a developer who owns or joins a project.
 - [ ] Check unknown project/developer IDs.
 - [ ] Restart the app and verify PostgreSQL data persists.
 
-**Local verification still required:** run against your own PostgreSQL database and execute the Postman checklist. This repository update cannot access your local database password or run your local Postman client. Record any failed checks before submission.
+**Local verification still required:** run against your own PostgreSQL instance and execute the Postman checklist. The hosted repository-editing session cannot access your local database password or run your local Postman client. Record any failed checks before submission.
 
 Bean Validation, global exception handling, authentication, and pagination are outside this lab's stated scope.
